@@ -11,6 +11,7 @@ import { buildQuiz, phaseAt, answer as quizAnswer, questionMsg, QUESTIONS } from
 import { buildSync, startSync, pick as syncPick, advance as syncAdvance, roundMsg as syncRoundMsg, syncSummary, pairOf, ROUNDS as SYNC_ROUNDS } from '../src/party/sync.js';
 import { createMarket, addCook, act as marketAct, step as stepMarket, snapshot as marketSnapshot, marketStats, marketSummary, restoreMarket, TICK_MS as MARKET_TICK_MS } from '../src/party/market.js';
 import { weekKey } from '../src/core/time.js';
+import { sendToTopic } from './topic.js';
 
 // Real-time party games the room simulates itself, and how.
 import { createRace, addRower, paddle, step as stepRace, snapshot as raceSnapshot, raceStats, raceSummary, isOver as raceOver, TICK_MS as RACE_TICK_MS, CREWS } from '../src/party/boat.js';
@@ -106,6 +107,10 @@ export class PartyRoom {
   async save() { await this.ctx.storage.put('party', this.party); }
 
   async tg(method, body) {
+    return sendToTopic(this.env, method, body, b => this.rawTg(method, b), (m, b) => this.rawTg(m, b));
+  }
+
+  async rawTg(method, body) {
     try {
       const res = await this.http(`https://api.telegram.org/bot${this.env.BOT_TOKEN}/${method}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -691,7 +696,11 @@ PartyRoom.prototype.fireworkPosted = async function fireworkPosted() {
   this.fwGifs = {}; this.fwAsk = {};
 };
 
-PartyRoom.prototype.tgFile = async function tgFile(method, fields, fileField, bytes, filename, type) {
+PartyRoom.prototype.tgFile = function tgFile(method, fields, fileField, bytes, filename, type) {
+  return sendToTopic(this.env, method, fields, f => this.rawTgFile(method, f, fileField, bytes, filename, type), (m, b) => this.rawTg(m, b));
+};
+
+PartyRoom.prototype.rawTgFile = async function rawTgFile(method, fields, fileField, bytes, filename, type) {
   try {
     const form = new FormData();
     for (const [k, v] of Object.entries(fields)) form.append(k, String(v));

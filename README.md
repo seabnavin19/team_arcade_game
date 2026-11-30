@@ -220,6 +220,7 @@ If the last step says it was skipped, open this address once in a browser:
 | Server-side score limits | `src/games/meta.js` |
 | Music room limits (queue size, songs per person, longest song, idle time) | top of `src/music/rules.js` |
 | "Now playing" messages in the group (`now-playing` or `off`) | `MUSIC_ANNOUNCE` in `telegram/wrangler.toml` |
+| Group topic for all bot messages (made automatically; `""` = post in the chat) | `TOPIC_NAME` in `telegram/wrangler.toml` |
 
 Every push to `main` re-tests and re-deploys both the games and the Worker.
 
@@ -267,3 +268,12 @@ src/music/      music room rules and screen
 telegram/       Cloudflare Worker: bot, signed links, GitHub JSON storage, Monday results, party rooms, music rooms
 web/            GitHub Pages page + game cover image
 ```
+
+## Game Arcade topic
+
+In a group with **Topics** switched on, every message the bot sends (game cards, party lobbies, results, firework GIFs, leaderboards, Monday results) goes into one topic called **Game Arcade**. The first time the bot posts, it creates that topic; if someone deletes it, the bot makes a new one, and if it's closed, the bot reopens it.
+
+- Make the bot an **admin with "Manage topics"** so it can create the topic.
+- Already made a "Game Arcade" topic by hand? The bot uses it if it sees it being created; otherwise it makes its own.
+- Groups without Topics and private chats work as before.
+- Change the name or turn this off with `TOPIC_NAME` in `telegram/wrangler.toml`.

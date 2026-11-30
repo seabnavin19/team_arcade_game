@@ -16,6 +16,7 @@ GITHUB_REPO = "seabnavin19/team_arcade_game"
 DATA_BRANCH = "scores"              # scores are saved as JSON files on this branch
 ANNOUNCE = "top3"                   # post in the group when someone reaches: top3 | first | off
 MUSIC_ANNOUNCE = "off"              # music room: post each new song in the group: now-playing | off
+TOPIC_NAME = "Game Arcade"          # every bot message goes in this group topic (made if missing); "" = post in the chat
 
 # Secrets (set from GitHub secrets by the deploy workflow, never written here):
 #   BOT_TOKEN      from @BotFather
@@ -39,3 +40,12 @@ class_name = "MusicRoom"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["MusicRoom"]
+
+# Remembers each group's "Game Arcade" topic (telegram/topic.js).
+[[durable_objects.bindings]]
+name = "TOPICS"
+class_name = "TopicRoom"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["TopicRoom"]

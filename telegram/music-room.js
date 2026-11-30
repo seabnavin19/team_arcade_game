@@ -7,6 +7,7 @@ import {
   createMusic, parseVideoId, addSong, removeSong, pause, resume, voteSkip, recheckVotes,
   setDuration, clientEnded, unplayable, advance, nextAlarmAt, onAlarm, onListenersChanged, publicMusic, MESSAGES,
 } from '../src/music/rules.js';
+import { sendToTopic } from './topic.js';
 
 const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const MAX_CARDS = 5;
@@ -58,11 +59,14 @@ export class MusicRoom {
     if (this.env.MUSIC_ANNOUNCE !== 'now-playing') return;
     const cards = await this.ctx.storage.get('cards');
     if (!cards?.chat) return;
-    try {
-      await this.http(`https://api.telegram.org/bot${this.env.BOT_TOKEN}/sendMessage`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: cards.chat, parse_mode: 'HTML', text: `🎵 Now playing: <b>${esc(song.title)}</b> (added by ${esc(song.addedBy.name)})` }),
+    const tg = async (method, body) => {
+      const res = await this.http(`https://api.telegram.org/bot${this.env.BOT_TOKEN}/${method}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
+      return res.json().catch(() => ({}));
+    };
+    try {
+      await sendToTopic(this.env, 'sendMessage', { chat_id: cards.chat, parse_mode: 'HTML', text: `🎵 Now playing: <b>${esc(song.title)}</b> (added by ${esc(song.addedBy.name)})` }, b => tg('sendMessage', b), tg);
     } catch { /* the group message is optional */ }
   }
 

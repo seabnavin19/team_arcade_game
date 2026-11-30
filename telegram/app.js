@@ -17,6 +17,7 @@ import { rankBoard, championBoard } from '../src/core/ranking.js';
 import { GAME_META, GAME_IDS, checkRun } from '../src/games/meta.js';
 import { JOIN_SECONDS, PARTY_GAMES, DUO_GAMES } from '../src/party/rules.js';
 import { PARTY_SIZE } from '../src/party/bots.js';
+import { sendToTopic, adoptTopic } from './topic.js';
 
 const SESSION_HOURS = 12;
 const RUN_MINUTES = 45;
@@ -83,7 +84,7 @@ export function createHandler({ fetch: fetchImpl = (...a) => fetch(...a), now = 
   async function context(env) {
     const keys = await deriveKeys(env.ARCADE_SECRET);
     const gh = createGithub({ fetch: fetchImpl, token: env.DATA_TOKEN, repo: env.GITHUB_REPO, branch: env.DATA_BRANCH || 'scores' });
-    const tg = async (method, body) => {
+    const raw = async (method, body) => {
       let data = {};
       try {
         const res = await fetchImpl(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
@@ -94,6 +95,8 @@ export function createHandler({ fetch: fetchImpl = (...a) => fetch(...a), now = 
       if (!data.ok) console.log(`Telegram ${method} failed`, JSON.stringify(data).slice(0, 300));
       return data;
     };
+    // Everything the bot posts in a group lands in its "Game Arcade" topic (see topic.js).
+    const tg = (method, body) => sendToTopic(env, method, body, b => raw(method, b), raw);
     return { env, keys, gh, tg };
   }
 
@@ -201,6 +204,7 @@ export function createHandler({ fetch: fetchImpl = (...a) => fetch(...a), now = 
     }
 
     const msg = update.message;
+    if (msg?.forum_topic_created) return adoptTopic(c.env, msg).catch(e => console.log('adoptTopic', e.message));
     if (!msg?.text) return null;
     const m = msg.text.match(/^\/(\w+)(?:@(\w+))?/);
     if (!m) return null;
