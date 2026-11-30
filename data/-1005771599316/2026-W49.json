@@ -42,7 +42,16 @@
   "brain": {
    "game": "brain",
    "week": "2026-W49",
-   "entries": {}
+   "entries": {
+    "tg-890315609": {
+     "name": "Soklieng P.",
+     "score": 5084,
+     "at": "2026-11-30T08:25:43.638Z",
+     "meta": {
+      "right": 7
+     }
+    }
+   }
   },
   "heat": {
    "game": "heat",
