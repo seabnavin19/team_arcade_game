@@ -35,7 +35,18 @@
   "heat": {
    "game": "heat",
    "week": "2026-W49",
-   "entries": {}
+   "entries": {
+    "tg-890315609": {
+     "name": "Soklieng P.",
+     "score": 3250,
+     "at": "2026-11-30T08:23:53.438Z",
+     "meta": {
+      "grabs": 7,
+      "busts": 0,
+      "banked": 3250
+     }
+    }
+   }
   },
   "typing": {
    "game": "typing",
