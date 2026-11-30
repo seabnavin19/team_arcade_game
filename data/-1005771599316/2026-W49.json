@@ -1,0 +1,46 @@
+{
+ "chat": -1005771599316,
+ "week": "2026-W49",
+ "games": {
+  "shooter": {
+   "game": "shooter",
+   "week": "2026-W49",
+   "entries": {}
+  },
+  "reaction": {
+   "game": "reaction",
+   "week": "2026-W49",
+   "entries": {}
+  },
+  "memory": {
+   "game": "memory",
+   "week": "2026-W49",
+   "entries": {
+    "tg-890315609": {
+     "name": "Soklieng P.",
+     "score": 27.7,
+     "at": "2026-11-30T08:22:13.499Z",
+     "meta": {
+      "moves": 12,
+      "seconds": 19.7
+     }
+    }
+   }
+  },
+  "brain": {
+   "game": "brain",
+   "week": "2026-W49",
+   "entries": {}
+  },
+  "heat": {
+   "game": "heat",
+   "week": "2026-W49",
+   "entries": {}
+  },
+  "typing": {
+   "game": "typing",
+   "week": "2026-W49",
+   "entries": {}
+  }
+ }
+}
